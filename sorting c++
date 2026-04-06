@@ -1,0 +1,268 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+void printIterasi(const vector<int>& arr, int iterasi, const string& nama) {
+    cout << "  Iterasi " << iterasi << ": [";
+    for (size_t i = 0; i < arr.size(); i++) {
+        cout << arr[i];
+        if (i < arr.size() - 1) cout << ", ";
+    }
+    cout << "]" << endl;
+}
+
+void printHeader(const string& title) {
+    cout << "\n==================================================" << endl;
+    cout << title << endl;
+    cout << "==================================================" << endl;
+}
+
+vector<int> inputData() {
+    vector<int> data;
+    int n;
+    
+    cout << "==================================================" << endl;
+    cout << "PROGRAM SORTING ALGORITHMS" << endl;
+    cout << "==================================================" << endl;
+    
+    cout << "Masukkan jumlah data: ";
+    cin >> n;
+    
+    if (n <= 0) {
+        cout << "Jumlah data harus lebih dari 0!" << endl;
+        return data;
+    }
+    
+    cout << "\nMasukkan " << n << " angka:" << endl;
+    for (int i = 0; i < n; i++) {
+        int angka;
+        cout << "  Data ke-" << (i+1) << ": ";
+        cin >> angka;
+        data.push_back(angka);
+    }
+    
+    return data;
+}
+
+
+// 1. BUBBLE SORT
+
+void bubbleSort(vector<int> arr) {
+    printHeader("BUBBLE SORT");
+    int n = arr.size();
+    int iterasi = 0;
+    
+    cout << "Data awal: ";
+    printIterasi(arr, 0, "");
+    cout << endl;
+    
+    for (int i = 0; i < n; i++) {
+        bool swapped = false;
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                swap(arr[j], arr[j + 1]);
+                swapped = true;
+                iterasi++;
+                printIterasi(arr, iterasi, "Bubble");
+            }
+        }
+        if (!swapped) break;
+    }
+    
+    cout << "\nHasil Akhir: ";
+    printIterasi(arr, 0, "");
+}
+
+
+// 2. SELECTION SORT
+
+void selectionSort(vector<int> arr) {
+    printHeader("SELECTION SORT");
+    int n = arr.size();
+    int iterasi = 0;
+    
+    cout << "Data awal: ";
+    printIterasi(arr, 0, "");
+    cout << endl;
+    
+    for (int i = 0; i < n; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < n; j++) {
+            if (arr[j] < arr[minIdx]) {
+                minIdx = j;
+            }
+        }
+        swap(arr[i], arr[minIdx]);
+        iterasi++;
+        printIterasi(arr, iterasi, "Selection");
+    }
+    
+    cout << "\nHasil Akhir: ";
+    printIterasi(arr, 0, "");
+}
+
+
+// 3. INSERTION SORT
+
+void insertionSort(vector<int> arr) {
+    printHeader("INSERTION SORT");
+    int n = arr.size();
+    int iterasi = 0;
+    
+    cout << "Data awal: ";
+    printIterasi(arr, 0, "");
+    cout << endl;
+    
+    for (int i = 1; i < n; i++) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+        iterasi++;
+        printIterasi(arr, iterasi, "Insertion");
+    }
+    
+    cout << "\nHasil Akhir: ";
+    printIterasi(arr, 0, "");
+}
+
+
+// 4. QUICK SORT
+
+int iterasiQuick = 0;
+
+int partition(vector<int>& arr, int low, int high) {
+    int pivot = arr[high];
+    int i = low - 1;
+    for (int j = low; j < high; j++) {
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+    swap(arr[i + 1], arr[high]);
+    return i + 1;
+}
+
+void quickSortRecursive(vector<int>& arr, int low, int high) {
+    if (low < high) {
+        int pi = partition(arr, low, high);
+        iterasiQuick++;
+        printIterasi(arr, iterasiQuick, "Quick");
+        quickSortRecursive(arr, low, pi - 1);
+        quickSortRecursive(arr, pi + 1, high);
+    }
+}
+
+void quickSort(vector<int> arr) {
+    printHeader("QUICK SORT");
+    iterasiQuick = 0;
+    
+    cout << "Data awal: ";
+    printIterasi(arr, 0, "");
+    cout << endl;
+    
+    quickSortRecursive(arr, 0, arr.size() - 1);
+    
+    cout << "\nHasil Akhir: ";
+    printIterasi(arr, 0, "");
+}
+
+
+// 5. MERGE SORT
+
+int iterasiMerge = 0;
+
+void merge(vector<int>& arr, int left, int mid, int right) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+    
+    vector<int> leftArr(n1), rightArr(n2);
+    
+    for (int i = 0; i < n1; i++) leftArr[i] = arr[left + i];
+    for (int j = 0; j < n2; j++) rightArr[j] = arr[mid + 1 + j];
+    
+    int i = 0, j = 0, k = left;
+    
+    while (i < n1 && j < n2) {
+        if (leftArr[i] <= rightArr[j]) {
+            arr[k] = leftArr[i];
+            i++;
+        } else {
+            arr[k] = rightArr[j];
+            j++;
+        }
+        k++;
+    }
+    
+    while (i < n1) {
+        arr[k] = leftArr[i];
+        i++;
+        k++;
+    }
+    
+    while (j < n2) {
+        arr[k] = rightArr[j];
+        j++;
+        k++;
+    }
+}
+
+void mergeSortRecursive(vector<int>& arr, int left, int right) {
+    if (left < right) {
+        int mid = left + (right - left) / 2;
+        mergeSortRecursive(arr, left, mid);
+        mergeSortRecursive(arr, mid + 1, right);
+        merge(arr, left, mid, right);
+        iterasiMerge++;
+        printIterasi(arr, iterasiMerge, "Merge");
+    }
+}
+
+void mergeSort(vector<int> arr) {
+    printHeader("MERGE SORT");
+    iterasiMerge = 0;
+    
+    cout << "Data awal: ";
+    printIterasi(arr, 0, "");
+    cout << endl;
+    
+    mergeSortRecursive(arr, 0, arr.size() - 1);
+    
+    cout << "\nHasil Akhir: ";
+    printIterasi(arr, 0, "");
+}
+
+
+// MAIN
+
+int main() {
+    vector<int> data = inputData();
+    
+    if (data.empty()) {
+        return 1;
+    }
+    
+    cout << "\nData yang dimasukkan: [";
+    for (size_t i = 0; i < data.size(); i++) {
+        cout << data[i];
+        if (i < data.size() - 1) cout << ", ";
+    }
+    cout << "]" << endl;
+    cout << "Jumlah data: " << data.size() << endl;
+    
+    bubbleSort(data);
+    selectionSort(data);
+    insertionSort(data);
+    quickSort(data);
+    mergeSort(data);
+    
+    cout << "\n==================================================" << endl;
+    cout << "SEMUA SORTING SELESAI!" << endl;
+    cout << "==================================================" << endl;
+    
+    return 0;
+}
