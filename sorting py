@@ -1,0 +1,205 @@
+def print_iterasi(arr, iterasi, nama):
+    print(f"  Iterasi {iterasi}: {arr}")
+
+def input_data():
+    print("=" * 50)
+    print("PROGRAM SORTING ALGORITHMS")
+    print("=" * 50)
+    
+    while True:
+        try:
+            n = int(input("Masukkan jumlah data: "))
+            if n <= 0:
+                print("Jumlah data harus lebih dari 0!")
+                continue
+            break
+        except ValueError:
+            print("Masukkan angka yang valid!")
+    
+    data = []
+    print(f"\nMasukkan {n} angka:")
+    for i in range(n):
+        while True:
+            try:
+                angka = int(input(f"  Data ke-{i+1}: "))
+                data.append(angka)
+                break
+            except ValueError:
+                print("  Masukkan angka yang valid!")
+    
+    return data
+
+
+# 1. BUBBLE SORT
+
+def bubble_sort(arr_input):
+    print("\n" + "="*50)
+    print("BUBBLE SORT")
+    print("="*50)
+    arr = arr_input.copy()
+    n = len(arr)
+    iterasi = 0
+    
+    print(f"Data awal: {arr}")
+    
+    for i in range(n):
+        swapped = False
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+                iterasi += 1
+                print_iterasi(arr, iterasi, "Bubble")
+        if not swapped:
+            break
+    
+    print(f"\nHasil Akhir: {arr}")
+    return arr
+
+
+# 2. SELECTION SORT
+
+def selection_sort(arr_input):
+    print("\n" + "="*50)
+    print("SELECTION SORT")
+    print("="*50)
+    arr = arr_input.copy()
+    n = len(arr)
+    iterasi = 0
+    
+    print(f"Data awal: {arr}")
+    
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+        iterasi += 1
+        print_iterasi(arr, iterasi, "Selection")
+    
+    print(f"\nHasil Akhir: {arr}")
+    return arr
+
+# 3. INSERTION SORT
+
+def insertion_sort(arr_input):
+    print("\n" + "="*50)
+    print("INSERTION SORT")
+    print("="*50)
+    arr = arr_input.copy()
+    n = len(arr)
+    iterasi = 0
+    
+    print(f"Data awal: {arr}")
+    
+    for i in range(1, n):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+        iterasi += 1
+        print_iterasi(arr, iterasi, "Insertion")
+    
+    print(f"\nHasil Akhir: {arr}")
+    return arr
+
+# 4. QUICK SORT
+def quick_sort(arr_input):
+    print("\n" + "="*50)
+    print("QUICK SORT")
+    print("="*50)
+    arr = arr_input.copy()
+    iterasi = [0]
+    
+    print(f"Data awal: {arr}")
+    
+    def quick_sort_recursive(arr, low, high):
+        if low < high:
+            pi = partition(arr, low, high)
+            iterasi[0] += 1
+            print_iterasi(arr, iterasi[0], "Quick")
+            quick_sort_recursive(arr, low, pi - 1)
+            quick_sort_recursive(arr, pi + 1, high)
+    
+    def partition(arr, low, high):
+        pivot = arr[high]
+        i = low - 1
+        for j in range(low, high):
+            if arr[j] <= pivot:
+                i += 1
+                arr[i], arr[j] = arr[j], arr[i]
+        arr[i + 1], arr[high] = arr[high], arr[i + 1]
+        return i + 1
+    
+    quick_sort_recursive(arr, 0, len(arr) - 1)
+    print(f"\nHasil Akhir: {arr}")
+    return arr
+
+# 5. MERGE SORT
+def merge_sort(arr_input):
+    print("\n" + "="*50)
+    print("MERGE SORT")
+    print("="*50)
+    arr = arr_input.copy()
+    iterasi = [0]
+    
+    print(f"Data awal: {arr}")
+    
+    def merge_sort_recursive(arr, left, right):
+        if left < right:
+            mid = (left + right) // 2
+            merge_sort_recursive(arr, left, mid)
+            merge_sort_recursive(arr, mid + 1, right)
+            merge(arr, left, mid, right)
+            iterasi[0] += 1
+            print_iterasi(arr, iterasi[0], "Merge")
+    
+    def merge(arr, left, mid, right):
+        left_part = arr[left:mid + 1]
+        right_part = arr[mid + 1:right + 1]
+        
+        i = j = 0
+        k = left
+        
+        while i < len(left_part) and j < len(right_part):
+            if left_part[i] <= right_part[j]:
+                arr[k] = left_part[i]
+                i += 1
+            else:
+                arr[k] = right_part[j]
+                j += 1
+            k += 1
+        
+        while i < len(left_part):
+            arr[k] = left_part[i]
+            i += 1
+            k += 1
+        
+        while j < len(right_part):
+            arr[k] = right_part[j]
+            j += 1
+            k += 1
+    
+    merge_sort_recursive(arr, 0, len(arr) - 1)
+    print(f"\nHasil Akhir: {arr}")
+    return arr
+
+# MAIN EXECUTION
+if __name__ == "__main__":
+    data = input_data()
+    
+    print(f"\nData yang dimasukkan: {data}")
+    print(f"Jumlah data: {len(data)}")
+    
+    bubble_sort(data)
+    selection_sort(data)
+    insertion_sort(data)
+    quick_sort(data)
+    merge_sort(data)
+    
+    print("\n" + "="*50)
+    print("SEMUA SORTING SELESAI!")
+    print("="*50)
